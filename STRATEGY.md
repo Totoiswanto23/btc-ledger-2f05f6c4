@@ -53,8 +53,12 @@ Per asset, on its own candle lines only:
 
 - Keep every close (float ratio, close pBTC / 1e12).
 - Buy 33% of total holdings when `close > max(close[-49:-1]) * 1.01`
-  and the bot holds none of the asset and has no order waiting for it.
-  Needs at least 50 closes of history (12.5 hours).
+  and the close is above EMA(48), and the bot holds none of the
+  asset and has no order waiting for it. Needs at least 50 closes of
+  history (12.5 hours). The EMA filter skips breakouts that fire from
+  below the slow trend — usually a dead-cat bounce, not a run. (On the
+  practice window every breakout fired above EMA(48) anyway, so the
+  filter changes nothing there.)
 - Sell 100% when `close < min(close[-49:-1])`, or when
   `EMA(12) < EMA(48)`, while holding.
 - Otherwise hold.

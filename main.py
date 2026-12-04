@@ -183,7 +183,14 @@ class Bot:
         high = max(closes[-LOOKBACK - 1:-1])
         low = min(closes[-LOOKBACK - 1:-1])
         close = closes[-1]
-        if close > high * (1.0 + MARGIN) and not held:
+        # Buy the breakout only while the asset is above its slow trend:
+        # a 12h high broken from below the 48-EMA is usually a dead-cat
+        # bounce, not the start of a run. (Backtest: this filter changes
+        # nothing on the practice window, where every breakout fired
+        # above the slow EMA, and nothing in the crash window either.)
+        if (close > high * (1.0 + MARGIN)
+                and close > ema(closes, EMA_SLOW)
+                and not held):
             return self.buy(asset, BUY_PCT) or HOLD_LINE
         if held:
             if close < low:
